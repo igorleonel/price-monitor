@@ -1,0 +1,26 @@
+# --- Segredos: nunca versionar ---
+.env
+*.tfvars
+!*.tfvars.example
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl.bak
+crash.log
+
+# --- Artefatos de build ---
+build/
+*.zip
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# --- Editor / SO ---
+.vscode/
+.DS_Store
+Thumbs.db
