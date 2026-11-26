@@ -1,0 +1,4 @@
+# Dependencias APENAS para desenvolvimento local (notebook de exploracao).
+# O codigo da Lambda (src/) usa so a biblioteca padrao do Python.
+ipykernel
+python-dotenv

@@ -1,0 +1,20 @@
+{
+  "codigo": 1072442,
+  "nome": "iPhone 18 Pro Apple 256GB, Câmera de 48MP, A20 Pro, Tela 6.3\" Super Retina XDR, Prateado",
+  "preco_antigo": 13332.22,
+  "preco": 10444.43,
+  "preco_desconto": 9399.99,
+  "desconto": 10,
+  "preco_prime": 0.0,
+  "preco_desconto_prime": 0.0,
+  "oferta": {
+    "codigo": "71d9afd9299d03f0b050bc40d129df740e18e4ad",
+    "evento_codigo": 290,
+    "data_inicio": 1795618347,
+    "data_fim": 1796130000,
+    "quantidade": 10,
+    "evento": "OFERTAS KABUM",
+    "logar": 0
+  },
+  "disponibilidade": true
+}

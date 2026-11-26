@@ -1,0 +1,28 @@
+{
+  "type": "product",
+  "id": 1072442,
+  "attributes": {
+    "title": "iPhone 18 Pro Apple 256GB, Câmera de 48MP, A20 Pro, Tela 6.3\" Super Retina XDR, Prateado",
+    "price": 13332.22,
+    "old_price": 0.0,
+    "price_with_discount": 11999.0,
+    "discount_percentage": 10,
+    "offer": {
+      "id": "1040201",
+      "name": "OFERTAS KABUM",
+      "reference_banner": "ofertaskabum",
+      "starts_at": 1795618347,
+      "ends_at": 1796130000,
+      "quantity_available": 10,
+      "price": 10444.43,
+      "price_with_discount": 9399.99,
+      "discount_percentage": 21,
+      "is_logged_user_exclusive": false,
+      "hash_code": "71d9afd9299d03f0b050bc40d129df740e18e4ad"
+    },
+    "max_installment": "10x de R$ 1044,44",
+    "available": true,
+    "stock": 10,
+    "is_marketplace": false
+  }
+}
