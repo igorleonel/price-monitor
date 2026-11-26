@@ -1,0 +1,8 @@
+# Copie para terraform.tfvars e preencha. O terraform.tfvars NAO vai para o Git.
+# O Terraform le o terraform.tfvars automaticamente.
+
+supabase_url = "https://SEU-PROJETO.supabase.co"
+
+# Opcional (estes sao os valores padrao):
+# aws_region                = "us-east-2"
+# supabase_secret_key_param = "/price-monitor/supabase-secret-key"

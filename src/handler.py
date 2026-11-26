@@ -19,6 +19,23 @@ logger.setLevel(logging.INFO)
 SECONDS_BETWEEN_REQUESTS = 1  # educacao com a fonte: nao disparar tudo de uma vez
 
 
+def get_supabase_secret_key() -> str:
+    """De onde vem a chave do Supabase depende de onde o codigo roda:
+
+    - No seu computador: variavel SUPABASE_SECRET_KEY (lida do .env).
+    - Na Lambda: variavel SUPABASE_SECRET_KEY_PARAM com o NOME do parametro
+      no SSM Parameter Store; o valor e buscado e descriptografado na hora.
+    """
+    if "SUPABASE_SECRET_KEY" in os.environ:
+        return os.environ["SUPABASE_SECRET_KEY"]
+
+    import boto3  # ja vem instalado no ambiente da Lambda; localmente nao e necessario
+
+    ssm = boto3.client("ssm")
+    response = ssm.get_parameter(Name=os.environ["SUPABASE_SECRET_KEY_PARAM"], WithDecryption=True)
+    return response["Parameter"]["Value"]
+
+
 def collect_product(product_id: int) -> dict:
     """Busca as duas APIs de um produto e devolve a linha pronta para gravar.
 
@@ -38,7 +55,7 @@ def collect_product(product_id: int) -> dict:
 
 
 def lambda_handler(event, context, dry_run: bool = False):
-    db = SupabaseClient(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    db = SupabaseClient(os.environ["SUPABASE_URL"], get_supabase_secret_key())
 
     products = db.get_active_products()
     logger.info("Produtos ativos: %d", len(products))
