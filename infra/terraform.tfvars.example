@@ -6,3 +6,7 @@ supabase_url = "https://SEU-PROJETO.supabase.co"
 # Opcional (estes sao os valores padrao):
 # aws_region                = "us-east-2"
 # supabase_secret_key_param = "/price-monitor/supabase-secret-key"
+# schedule_expression       = "cron(0 9 * * ? *)"     # todo dia as 9h (Brasilia)
+
+# Exemplo: coletar a cada 3 horas (ex.: semana da Black Friday)
+# schedule_expression = "cron(0 */3 * * ? *)"
