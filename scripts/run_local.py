@@ -27,6 +27,11 @@ def load_env_file(path: Path) -> None:
 
 
 if __name__ == "__main__":
+    # O terminal do Windows usa cp1252 por padrao e nao imprime emojis (o e-mail tem 🔻 ✅ ⚠️).
+    # Na Lambda isso nao e necessario: la a saida ja e UTF-8.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     load_env_file(ROOT / ".env")
 

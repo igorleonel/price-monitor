@@ -38,6 +38,10 @@ class SupabaseClient:
             "GET", "/products?select=product_id,name&active=eq.true&order=product_id"
         )
 
+    def get_latest_changes(self) -> list[dict]:
+        """Linhas da view price_latest_change (1 por produto: ultima coleta x anterior x menor de 60 dias)."""
+        return self._request("GET", "/price_latest_change?select=*&order=product_id")
+
     def insert_price_rows(self, rows: list[dict]) -> None:
         """Insere varias linhas em price_history numa unica requisicao."""
         if rows:

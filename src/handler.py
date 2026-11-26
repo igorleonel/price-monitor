@@ -10,6 +10,7 @@ import logging
 import os
 import time
 
+import alerts
 import kabum
 from storage import SupabaseClient
 
@@ -54,6 +55,27 @@ def collect_product(product_id: int) -> dict:
     return kabum.parse_product(product_id, catalog, legacy)
 
 
+def send_alert_if_changed(db: SupabaseClient) -> bool:
+    """Le a view price_latest_change e, se algum preco mudou, manda o alerta.
+
+    Uma falha aqui NAO derruba a execucao: os precos ja foram gravados,
+    e o historico e mais importante do que o e-mail.
+    """
+    try:
+        message = alerts.build_alert(db.get_latest_changes())
+        if message is None:
+            logger.info("Nenhum preco mudou: sem alerta")
+            return False
+
+        subject, body = message
+        # O envio pelo SNS entra na proxima etapa. Por enquanto, o e-mail vai para o log.
+        logger.info("ALERTA (ainda nao enviado)\nAssunto: %s\n\n%s", subject, body)
+        return False
+    except Exception as error:
+        logger.error("ERRO no alerta (os precos foram gravados normalmente): %s", error)
+        return False
+
+
 def lambda_handler(event, context, dry_run: bool = False):
     db = SupabaseClient(os.environ["SUPABASE_URL"], get_supabase_secret_key())
 
@@ -85,7 +107,11 @@ def lambda_handler(event, context, dry_run: bool = False):
         db.insert_price_rows(rows)
         logger.info("Linhas gravadas: %d", len(rows))
 
-    result = {"collected": len(rows), "errors": errors}
+    alert_sent = False
+    if not dry_run and rows:
+        alert_sent = send_alert_if_changed(db)
+
+    result = {"collected": len(rows), "errors": errors, "alert_sent": alert_sent}
 
     # Se TODOS falharam, algo estrutural quebrou (API mudou, bloqueio...): a execucao falha.
     if products and not rows:
