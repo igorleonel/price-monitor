@@ -2,6 +2,7 @@
 # Lambda que coleta os precos.
 #   1. empacota src/ em um .zip
 #   2. cria a "identidade" da Lambda (IAM role) com as permissoes minimas
+#      (a permissao de publicar no SNS fica em sns.tf, junto do topico)
 #   3. cria o grupo de logs com prazo de validade
 #   4. cria a funcao
 # =====================================================================
@@ -88,6 +89,7 @@ resource "aws_lambda_function" "collector" {
     variables = {
       SUPABASE_URL              = var.supabase_url
       SUPABASE_SECRET_KEY_PARAM = var.supabase_secret_key_param # o NOME, nunca o valor
+      SNS_TOPIC_ARN             = aws_sns_topic.reports.arn     # para onde vai o relatorio
     }
   }
 

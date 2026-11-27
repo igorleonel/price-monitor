@@ -2,6 +2,7 @@
 # O Terraform le o terraform.tfvars automaticamente.
 
 supabase_url = "https://SEU-PROJETO.supabase.co"
+report_email = "voce@exemplo.com" # recebe o relatorio; confirme a assinatura no e-mail da AWS
 
 # Opcional (estes sao os valores padrao):
 # aws_region                = "us-east-2"

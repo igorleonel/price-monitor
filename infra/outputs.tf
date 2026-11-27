@@ -10,6 +10,11 @@ output "aws_region" {
   value       = var.aws_region
 }
 
+output "sns_topic_arn" {
+  description = "Topico SNS do relatorio (a Lambda publica aqui)."
+  value       = aws_sns_topic.reports.arn
+}
+
 output "lambda_function_name" {
   description = "Nome da Lambda (para usar no aws lambda invoke)."
   value       = aws_lambda_function.collector.function_name

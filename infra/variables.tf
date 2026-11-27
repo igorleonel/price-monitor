@@ -30,6 +30,12 @@ variable "schedule_expression" {
   #   "rate(6 hours)"         a cada 6 horas, contando a partir da criacao
 }
 
+variable "report_email" {
+  description = "E-mail que recebe o relatorio de precos (assinatura do topico SNS)."
+  type        = string
+  # sem default: cada pessoa informa o seu no terraform.tfvars (que nao vai para o Git)
+}
+
 variable "supabase_secret_key_param" {
   description = "NOME do parametro no SSM com a chave secreta do Supabase (criado a mao, fora do Terraform)."
   type        = string
