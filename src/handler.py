@@ -55,24 +55,49 @@ def collect_product(product_id: int) -> dict:
     return kabum.parse_product(product_id, catalog, legacy)
 
 
-def send_alert_if_changed(db: SupabaseClient) -> bool:
-    """Le a view price_latest_change e, se algum preco mudou, manda o alerta.
+def publish_report(topic_arn: str, subject: str, body: str) -> None:
+    """Publica o relatorio no topico SNS; o SNS entrega a quem assinou (o seu e-mail).
+
+    Se o SNS recusar o assunto (InvalidParameter: emoji/acentos), tenta de novo
+    com a versao ASCII. O corpo aceita UTF-8 normalmente.
+    """
+    import boto3  # ja vem instalado no ambiente da Lambda
+    from botocore.exceptions import ClientError
+
+    sns = boto3.client("sns")
+    try:
+        sns.publish(TopicArn=topic_arn, Subject=subject, Message=body)
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "InvalidParameter":
+            raise
+        logger.warning("SNS recusou o assunto (%s); reenviando com assunto ASCII", error)
+        sns.publish(TopicArn=topic_arn, Subject=alerts.ascii_subject(subject), Message=body)
+
+
+def send_report(db: SupabaseClient) -> bool:
+    """Le a view price_latest_change e manda o relatorio (a cada execucao).
 
     Uma falha aqui NAO derruba a execucao: os precos ja foram gravados,
     e o historico e mais importante do que o e-mail.
     """
     try:
-        message = alerts.build_alert(db.get_latest_changes())
+        message = alerts.build_report(db.get_latest_changes())
         if message is None:
-            logger.info("Nenhum preco mudou: sem alerta")
+            logger.info("View vazia: nada para relatar")
             return False
 
         subject, body = message
-        # O envio pelo SNS entra na proxima etapa. Por enquanto, o e-mail vai para o log.
-        logger.info("ALERTA (ainda nao enviado)\nAssunto: %s\n\n%s", subject, body)
-        return False
+        topic_arn = os.environ.get("SNS_TOPIC_ARN")
+        if not topic_arn:
+            # Rodando no seu computador (sem SNS_TOPIC_ARN no .env): o e-mail vai para o log.
+            logger.info("RELATORIO (sem SNS_TOPIC_ARN, so no log)\nAssunto: %s\n\n%s", subject, body)
+            return False
+
+        publish_report(topic_arn, subject, body)
+        logger.info("Relatorio enviado pelo SNS: %s", subject)
+        return True
     except Exception as error:
-        logger.error("ERRO no alerta (os precos foram gravados normalmente): %s", error)
+        logger.error("ERRO no relatorio (os precos foram gravados normalmente): %s", error)
         return False
 
 
@@ -107,11 +132,11 @@ def lambda_handler(event, context, dry_run: bool = False):
         db.insert_price_rows(rows)
         logger.info("Linhas gravadas: %d", len(rows))
 
-    alert_sent = False
+    report_sent = False
     if not dry_run and rows:
-        alert_sent = send_alert_if_changed(db)
+        report_sent = send_report(db)
 
-    result = {"collected": len(rows), "errors": errors, "alert_sent": alert_sent}
+    result = {"collected": len(rows), "errors": errors, "report_sent": report_sent}
 
     # Se TODOS falharam, algo estrutural quebrou (API mudou, bloqueio...): a execucao falha.
     if products and not rows:
