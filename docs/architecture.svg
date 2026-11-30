@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title>Arquitetura do price-monitor</title>
+  <desc>O EventBridge Scheduler dispara a Lambda, que busca os preços nas APIs da Kabum, lê a chave do Supabase no SSM, grava o histórico no Supabase, lê a view de comparação e publica o relatório no SNS, que entrega por e-mail.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .title   { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .sub     { font-size: 12px; fill: #475569; }
+      .label   { font-size: 12px; fill: #334155; font-weight: 600; }
+      .region  { font-size: 13px; font-weight: 700; fill: #9a3412; }
+      .note    { font-size: 11px; fill: #64748b; }
+      .step    { font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .flow    { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .flow-2  { stroke: #475569; stroke-width: 2; fill: none; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .muted   { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow-muted); }
+    </style>
+  </defs>
+
+  <!-- fundo proprio: legivel nos temas claro e escuro do GitHub -->
+  <rect x="0" y="0" width="1120" height="680" rx="16" fill="#ffffff"/>
+
+  <!-- ===================== Kabum (fora da AWS) ===================== -->
+  <rect x="320" y="28" width="280" height="84" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="460" y="60" text-anchor="middle" class="title">Kabum</text>
+  <text x="460" y="80" text-anchor="middle" class="sub">API JSON do site (não oficial)</text>
+  <text x="460" y="98" text-anchor="middle" class="sub">catalog/v2 · descricao/v1</text>
+
+  <!-- ===================== Regiao AWS ===================== -->
+  <rect x="28" y="150" width="770" height="500" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="48" y="176" class="region">AWS · us-east-2 (Ohio)</text>
+  <text x="48" y="194" class="note">Tudo neste quadro é criado pelo Terraform (infra/), exceto o parâmetro do SSM*</text>
+
+  <!-- Scheduler -->
+  <rect x="56" y="222" width="210" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="161" y="252" text-anchor="middle" class="title">EventBridge Scheduler</text>
+  <text x="161" y="273" text-anchor="middle" class="sub">cron · fuso America/Sao_Paulo</text>
+  <text x="161" y="291" text-anchor="middle" class="sub">a cada 3 horas, todo dia</text>
+  <text x="161" y="307" text-anchor="middle" class="sub">(configurável)</text>
+
+  <!-- Lambda -->
+  <rect x="350" y="320" width="220" height="112" rx="10" fill="#ffffff" stroke="#f97316" stroke-width="2"/>
+  <text x="460" y="352" text-anchor="middle" class="title">AWS Lambda</text>
+  <text x="460" y="373" text-anchor="middle" class="sub">Python 3.13 · sem dependências</text>
+  <text x="460" y="391" text-anchor="middle" class="sub">coleta → grava → compara</text>
+  <text x="460" y="409" text-anchor="middle" class="sub">→ monta o relatório</text>
+
+  <!-- SSM -->
+  <rect x="56" y="488" width="210" height="84" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="161" y="518" text-anchor="middle" class="title">SSM Parameter Store</text>
+  <text x="161" y="539" text-anchor="middle" class="sub">chave do Supabase</text>
+  <text x="161" y="557" text-anchor="middle" class="sub">(SecureString)*</text>
+
+  <!-- CloudWatch -->
+  <rect x="350" y="530" width="220" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="560" text-anchor="middle" class="title">CloudWatch Logs</text>
+  <text x="460" y="581" text-anchor="middle" class="sub">retenção de 14 dias</text>
+
+  <!-- SNS -->
+  <rect x="610" y="222" width="164" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="692" y="254" text-anchor="middle" class="title">Amazon SNS</text>
+  <text x="692" y="275" text-anchor="middle" class="sub">tópico</text>
+  <text x="692" y="293" text-anchor="middle" class="sub">price-monitor-reports</text>
+
+  <text x="48" y="636" class="note">* O segredo é criado à mão (aws ssm put-parameter) para nunca passar pelo código nem pelo state do Terraform.</text>
+
+  <!-- ===================== Fora da AWS (direita) ===================== -->
+  <!-- E-mail -->
+  <rect x="846" y="222" width="246" height="96" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="969" y="254" text-anchor="middle" class="title">Seu e-mail</text>
+  <text x="969" y="275" text-anchor="middle" class="sub">relatório a cada execução</text>
+  <text x="969" y="293" text-anchor="middle" class="sub">(o 🔔 no assunto = mudança)</text>
+
+  <!-- Supabase -->
+  <rect x="846" y="350" width="246" height="150" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="969" y="380" text-anchor="middle" class="title">Supabase · Postgres</text>
+  <text x="969" y="404" text-anchor="middle" class="sub">products</text>
+  <text x="969" y="422" text-anchor="middle" class="sub">price_history (só acrescenta)</text>
+  <text x="969" y="446" text-anchor="middle" class="label">views</text>
+  <text x="969" y="464" text-anchor="middle" class="sub">price_displayed</text>
+  <text x="969" y="482" text-anchor="middle" class="sub">price_latest_change</text>
+
+  <!-- ===================== Setas ===================== -->
+  <!-- 1. Scheduler -> Lambda -->
+  <path class="flow" d="M266,270 H305 V360 H346"/>
+  <!-- 2. Lambda <-> Kabum -->
+  <path class="flow-2" d="M460,318 V116"/>
+  <!-- 3. Lambda -> SSM -->
+  <path class="flow" d="M350,405 H305 V530 H270"/>
+  <!-- 4. Lambda <-> Supabase -->
+  <path class="flow-2" d="M574,400 H842"/>
+  <!-- 5. Lambda -> SNS -->
+  <path class="flow" d="M540,318 V270 H606"/>
+  <!-- 6. SNS -> e-mail -->
+  <path class="flow" d="M774,270 H842"/>
+  <!-- logs -->
+  <path class="muted" d="M460,432 V526"/>
+
+  <!-- ===================== Numeros e rotulos dos passos ===================== -->
+  <g>
+    <circle cx="305" cy="312" r="11" fill="#f97316"/><text x="305" y="316" text-anchor="middle" class="step">1</text>
+    <text x="321" y="304" class="label">dispara</text>
+  </g>
+  <g>
+    <circle cx="460" cy="200" r="11" fill="#f97316"/><text x="460" y="204" text-anchor="middle" class="step">3</text>
+    <text x="478" y="196" class="label">busca os preços</text>
+    <text x="478" y="212" class="note">2 APIs · 1 req/s · retry</text>
+  </g>
+  <g>
+    <circle cx="305" cy="468" r="11" fill="#f97316"/><text x="305" y="472" text-anchor="middle" class="step">2</text>
+    <text x="322" y="472" class="label">lê a chave</text>
+  </g>
+  <g>
+    <circle cx="708" cy="400" r="11" fill="#f97316"/><text x="708" y="404" text-anchor="middle" class="step">4</text>
+    <text x="708" y="386" text-anchor="middle" class="label">grava a coleta</text>
+    <text x="708" y="424" text-anchor="middle" class="label">lê a comparação</text>
+    <text x="708" y="440" text-anchor="middle" class="note">(REST · PostgREST)</text>
+  </g>
+  <g>
+    <circle cx="573" cy="270" r="11" fill="#f97316"/><text x="573" y="274" text-anchor="middle" class="step">5</text>
+    <text x="573" y="253" text-anchor="middle" class="label">publica</text>
+  </g>
+  <g>
+    <circle cx="808" cy="270" r="11" fill="#f97316"/><text x="808" y="274" text-anchor="middle" class="step">6</text>
+    <text x="808" y="253" text-anchor="middle" class="label">entrega</text>
+  </g>
+  <text x="472" y="484" class="note">logs</text>
+</svg>

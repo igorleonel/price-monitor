@@ -13,6 +13,8 @@ crash.log
 # --- Artefatos de build ---
 build/
 *.zip
+# saida do "aws lambda invoke" usado em testes manuais
+resposta.json
 
 # --- Python ---
 __pycache__/
